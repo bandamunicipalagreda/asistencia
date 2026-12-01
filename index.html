@@ -61,6 +61,20 @@ body.ens{background:#f1f5fa}
 
 /* ---------- Contenido ---------- */
 main{padding:18px 16px 130px;max-width:640px;margin:0 auto}
+.bloque{background:#fff;border:1px solid var(--linea);border-radius:20px;padding:14px;margin-bottom:14px;box-shadow:0 3px 12px rgba(43,41,32,.06);cursor:pointer}
+.bloque-t{display:flex;align-items:center;gap:12px}.bloque-t>div{flex:1}.bloque-t b{font-family:var(--serif);font-size:21px;color:var(--oscuro);display:block}
+.bloque-t small{display:block;color:var(--gris);font-size:13px;margin-top:2px}.bloque-ir{color:var(--oro);font-size:15px;white-space:nowrap}
+.bloque-ic{width:46px;height:46px;border-radius:14px;background:linear-gradient(160deg,var(--negro),var(--oscuro));color:var(--oro2);display:flex;align-items:center;justify-content:center;font-size:21px;flex:none}
+.bloque .dos{margin-top:12px}.bloque .dos .btn{padding:14px 8px}
+.sub-bot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.sub-bot button{border:1px solid var(--linea);background:var(--crema);border-radius:12px;padding:12px 8px;font-size:14.5px;color:var(--oscuro);font-weight:500;cursor:pointer;font-family:var(--sans)}
+.sub-bot button:active{background:var(--oro-suave)}
+.ini-res{background:linear-gradient(160deg,var(--negro),var(--oscuro));color:var(--oro2);border-radius:18px;padding:14px 16px;margin-bottom:14px;font-size:14px;line-height:1.5}
+.ini-res b{color:#fff;font-weight:600}.ini-res .av{display:block;margin-top:8px;color:#f2b3a6;font-size:13px}
+.nav-abajo{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:calc(100% - 24px);max-width:616px;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);
+  background:linear-gradient(160deg,var(--negro),var(--oscuro));border-radius:22px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.nav-abajo button{background:none;border:0;color:#b9b19a;font-size:11.5px;padding:7px 2px;border-radius:16px;cursor:pointer;font-family:var(--sans)}
+.nav-abajo button span{display:block;font-size:19px;line-height:1.2}.nav-abajo button.si{background:rgba(201,180,106,.18);color:var(--oro2)}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:14px;padding:17px;
   font-size:17px;font-weight:600;cursor:pointer;transition:transform .08s}
 .btn:active{transform:scale(.985)}
@@ -248,11 +262,32 @@ body.ens .m.on .ck{background:var(--azul);border-color:var(--azul);color:#fff}
 <main>
   <!-- INICIO -->
   <section id="vInicio">
-    <div class="dos">
-      <button class="btn oro" id="bNueva"><span style="font-size:22px;line-height:1">＋</span>Actuación<small>se paga</small></button>
-      <button class="btn azul" id="bEnsayo"><span style="font-size:22px;line-height:1">＋</span>Ensayo<small>no se paga</small></button>
+    <div id="inicioRes"></div>
+    <div class="bloque" id="blqAsis">
+      <div class="bloque-t"><span class="bloque-ic">✓</span><div><b>Asistencia</b><small>Pasar lista en actuaciones y ensayos</small></div><span class="bloque-ir">›</span></div>
+      <div class="dos">
+        <button class="btn oro" id="bNueva"><span style="font-size:22px;line-height:1">＋</span>Actuación<small>se paga</small></button>
+        <button class="btn azul" id="bEnsayo"><span style="font-size:22px;line-height:1">＋</span>Ensayo<small>no se paga</small></button>
+      </div>
     </div>
-    <button class="btn linea" id="bInformes" style="margin-top:12px">📊 Informes del director</button>
+    <div class="bloque" id="blqMus">
+      <div class="bloque-t"><span class="bloque-ic">♪</span><div><b>Músicos</b><small>Inscribir, fichas, bajas y WhatsApp de Atril</small></div><span class="bloque-ir">🔒 ›</span></div>
+    </div>
+    <div class="bloque" id="blqInf">
+      <div class="bloque-t"><span class="bloque-ic">▤</span><div><b>Informes</b><small>Solo el director</small></div><span class="bloque-ir">🔒 ›</span></div>
+      <div class="sub-bot">
+        <button data-ir="ayuntamiento">Ayuntamiento</button><button data-ir="pagos">Pagos y banco</button>
+        <button data-ir="estadisticas">Estadísticas</button><button data-ir="firma">Mi firma</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ASISTENCIA -->
+  <section id="vAsis" class="oculto">
+    <div class="dos">
+      <button class="btn oro" id="bNueva2"><span style="font-size:22px;line-height:1">＋</span>Actuación<small>se paga</small></button>
+      <button class="btn azul" id="bEnsayo2"><span style="font-size:22px;line-height:1">＋</span>Ensayo<small>no se paga</small></button>
+    </div>
     <div class="seg"><button id="tAct" class="act on">Actuaciones</button><button id="tEns" class="ens">Ensayos</button></div>
     <div id="listaActs"></div>
   </section>
@@ -260,10 +295,10 @@ body.ens .m.on .ck{background:var(--azul);border-color:var(--azul);color:#fff}
   <!-- INFORMES (solo el director) -->
   <section id="vInf" class="oculto">
     <div id="infPin" class="oculto">
-      <p class="inf-nota">Los informes solo los puede ver el director. Escribe tu <b>PIN de informes</b> (es distinto del de pasar lista). Solo se pide una vez en este móvil.</p>
+      <p class="inf-nota" id="infPinTxtAyuda">Esta parte solo la puede ver el director. Escribe tu <b>PIN del director</b> (es distinto del de pasar lista). Solo se pide una vez en este móvil.</p>
       <input id="infPinTxt" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN del director" style="text-align:center;letter-spacing:.3em;font-size:22px">
       <div id="infPinErr" class="inf-err"></div>
-      <button class="btn oscuro" id="infPinOk" style="margin-top:10px">Ver informes</button>
+      <button class="btn oscuro" id="infPinOk" style="margin-top:10px">Entrar</button>
     </div>
     <div id="infDentro" class="oculto">
       <div id="infMenu">
@@ -280,7 +315,7 @@ body.ens .m.on .ck{background:var(--azul);border-color:var(--azul);color:#fff}
           <label id="infMusL" class="oculto">Músico<select id="infMus"></select></label>
         </div>
         <div id="infRes"></div>
-        <div id="infPdfCaja" class="oculto"><div class="inf-que"><b>¿Qué quieres incluir en el informe?</b><label><input type="checkbox" id="infOpAct" checked> Informe de actuaciones</label><label><input type="checkbox" id="infOpMus"> Informe de músicos <small>(lo que cobra cada uno)</small></label><label id="infOpNL" class="oculto" style="margin-left:26px"><input type="checkbox" id="infOpN"> Mostrar en cuántas actuaciones ha estado cada músico</label></div><button class="btn oscuro" id="infPdf" style="margin-top:14px">📄 Sacar el PDF firmado</button><p class="inf-nota" id="infPdfNota" style="margin-top:8px"></p><div id="infPdfListo" class="oculto" style="margin-top:10px;background:#eef6ec;border:1px solid #cfe3ca;border-radius:16px;padding:12px"><p id="infPdfListoTxt" style="margin:0 0 10px;font-size:14px;color:#2f5d2b"></p><div style="display:flex;gap:8px"><button class="btn oro" id="infPdfVer" style="margin:0;flex:1">👁 Ver el PDF</button><button class="btn oscuro" id="infPdfAbrir" style="margin:0;flex:1">📤 Enviar</button></div><p style="font-size:12.5px;color:#4d6b49;margin:8px 2px 0">«Ver» lo guarda en el móvil: toca «Abrir» en el aviso de descarga.</p></div></div>
+        <div id="infPdfCaja" class="oculto"><div class="inf-que"><b>¿Qué quieres incluir en el informe?</b><label><input type="checkbox" id="infOpAct" checked> Informe de actuaciones</label><label><input type="checkbox" id="infOpMus"> Músicos: lo que cobra cada uno</label><label><input type="checkbox" id="infOpN"> Músicos: en cuántas actuaciones ha estado cada uno</label></div><button class="btn oscuro" id="infPdf" style="margin-top:14px">📄 Sacar el PDF firmado</button><p class="inf-nota" id="infPdfNota" style="margin-top:8px"></p><div id="infPdfListo" class="oculto" style="margin-top:10px;background:#eef6ec;border:1px solid #cfe3ca;border-radius:16px;padding:12px"><p id="infPdfListoTxt" style="margin:0 0 10px;font-size:14px;color:#2f5d2b"></p><div style="display:flex;gap:8px"><button class="btn oro" id="infPdfVer" style="margin:0;flex:1">👁 Ver el PDF</button><button class="btn oscuro" id="infPdfAbrir" style="margin:0;flex:1">📤 Enviar</button></div><p style="font-size:12.5px;color:#4d6b49;margin:8px 2px 0">«Ver» lo guarda en el móvil: toca «Abrir» en el aviso de descarga.</p></div></div>
       </div>
       <div id="firmaPanel" class="firma-velo oculto"><div class="firma-caja">
         <b class="firma-tit">Tu firma</b>
@@ -325,6 +360,12 @@ body.ens .m.on .ck{background:var(--azul);border-color:var(--azul);color:#fff}
   </section>
 </main>
 
+<nav class="nav-abajo" id="navAbajo">
+  <button data-nav="inicio" class="si"><span>⌂</span>Inicio</button>
+  <button data-nav="asis"><span>✓</span>Asistencia</button>
+  <button data-nav="musicos"><span>♪</span>Músicos</button>
+  <button data-nav="informes"><span>▤</span>Informes</button>
+</nav>
 <div class="pie oculto" id="pie"><button class="btn oscuro" id="bGuardar">Guardar</button></div>
 <div class="toast" id="toast"></div>
 
@@ -382,11 +423,22 @@ function cargar() {
   api('getDatos', PIN).then(function (d) {
     $('pinCaja').classList.add('oculto');
     D = d; cola.forEach(aplicarLocal); guardar(); pintar(); enviar();
+    traerAgenda();
   }).catch(function (e) {
     if (esErrorPin(e)) { PIN = ''; LS.set('banda_pin', ''); return pedirPin(String(e.message || e).replace(/^.*PIN:\s*/, 'PIN ')); }
     pintar();
     if (!D) $('listaActs').innerHTML = '<div class="vacio">Sin conexión.<br>Abre la app con cobertura la primera vez para descargar la lista de músicos.</div>';
   });
+}
+
+/* La agenda de Atril se trae después de abrir, sin hacer esperar; si trae algo nuevo, se repinta sola. */
+var agendaPedida = 0;
+function traerAgenda() {
+  if (Date.now() - agendaPedida < 60000) return; agendaPedida = Date.now();
+  api('agendaAtril', PIN).then(function (r) {
+    if (!r || !r.cambios) return;
+    return api('getDatos', PIN).then(function (d) { D = d; cola.forEach(aplicarLocal); guardar(); pintar(); });
+  }).catch(function () { /* sin cobertura o sin Atril: ya lo traerá la próxima vez */ });
 }
 
 /* ---------- Cola de envíos (nada se pierde sin cobertura) ---------- */
@@ -457,22 +509,30 @@ setInterval(estado, 60000);
 function ir(v) {
   vista = v;
   $('vInicio').classList.toggle('oculto', v !== 'inicio');
+  $('vAsis').classList.toggle('oculto', v !== 'asis');
+  $('navAbajo').classList.toggle('oculto', v === 'form' || v === 'lista');
+  marcarNav();
   $('vForm').classList.toggle('oculto', v !== 'form');
   $('vLista').classList.toggle('oculto', v !== 'lista');
   $('vInf').classList.toggle('oculto', v !== 'inf');
   $('pie').classList.toggle('oculto', v !== 'lista');
-  $('bVolver').classList.toggle('oculto', v === 'inicio');
+  $('bVolver').classList.toggle('oculto', v === 'inicio' || v === 'asis');
   $('cab').classList.toggle('compacta', v !== 'inicio');
-  document.body.classList.toggle('ens', v !== 'inicio' && A && A.clase === 'ens');
+  document.body.classList.toggle('ens', v !== 'inicio' && v !== 'asis' && A && A.clase === 'ens');
   window.scrollTo(0, 0); cabecera();
 }
 function cabecera() {
   if (D) $('eti').textContent = D.banda;
   var modo = $('modo');
-  modo.classList.toggle('oculto', vista === 'inicio' || vista === 'inf');
+  modo.classList.toggle('oculto', vista === 'inicio' || vista === 'asis' || vista === 'inf');
   if (A && vista !== 'inf') { modo.textContent = A.clase === 'ens' ? 'ENSAYO' : 'ACTUACIÓN'; modo.className = 'modo ' + A.clase + (vista === 'inicio' ? ' oculto' : ''); }
-  if (vista === 'inf') { $('tit').textContent = 'Informes'; $('sub').textContent = 'Solo el director · todo se guarda en Drive'; }
-  if (vista === 'inicio') { $('tit').textContent = 'Pasar lista'; $('sub').textContent = D ? activos() + ' músicos en activo' : ''; }
+  if (vista === 'inf') {
+    var mus = esMusicos();
+    $('tit').textContent = mus ? 'Músicos' : 'Informes';
+    $('sub').textContent = mus ? 'Altas, cambios y bajas · se guarda en Drive' : 'Solo el director · todo se guarda en Drive';
+  }
+  if (vista === 'inicio') { $('tit').textContent = 'A tempo'; $('sub').textContent = D ? activos() + ' músicos en activo' : ''; }
+  if (vista === 'asis') { $('tit').textContent = 'Asistencia'; $('sub').textContent = 'Actuaciones y ensayos'; }
   if (vista === 'form') { $('tit').textContent = A.existente ? 'Editar' : (A.clase === 'ens' ? 'Nuevo ensayo' : 'Nueva actuación'); $('sub').textContent = ''; }
   if (vista === 'lista') {
     $('tit').textContent = A.lugar || (A.clase === 'ens' ? 'Ensayo' : 'Actuación');
@@ -484,7 +544,40 @@ function cabecera() {
     $('bGuardar').textContent = (A.clase === 'ens' ? 'Guardar ensayo · ' : 'Guardar actuación · ') + n;
   }
 }
-function pintar() { estado(); pintarInicio(); cabecera(); }
+function pintar() { estado(); pintarInicio(); pintarResumen(); cabecera(); }
+function esMusicos() { return (IR_INF === 'musicos') || (INF && INF.abierto && INF.tipo === 'musicos'); }
+function marcarNav() {
+  var n = vista === 'asis' || vista === 'form' || vista === 'lista' ? 'asis' : vista === 'inf' ? (esMusicos() ? 'musicos' : 'informes') : 'inicio';
+  document.querySelectorAll('#navAbajo [data-nav]').forEach(function (b) { b.classList.toggle('si', b.dataset.nav === n); });
+}
+// Resumen de arriba: lo próximo (o lo último hecho) y los músicos en activo
+function pintarResumen() {
+  if (!D || !$('inicioRes')) return;
+  var h = hoy(), todas = (D.actuaciones || []).map(function (a) { return [a, 'act']; }).concat((D.ensayos || []).map(function (a) { return [a, 'ens']; }));
+  var prox = todas.filter(function (x) { return x[0].fecha >= h; }).sort(function (a, b) { return a[0].fecha < b[0].fecha ? -1 : 1; })[0];
+  var ult = todas.filter(function (x) { return x[0].fecha < h; }).sort(function (a, b) { return a[0].fecha < b[0].fecha ? 1 : -1; })[0];
+  var t = function (x) { return (x[1] === 'ens' ? 'Ensayo' : esc(x[0].tipo || 'Actuación')) + ' · ' + fFecha(x[0].fecha) + (x[0].lugar ? ' · ' + esc(x[0].lugar) : ''); };
+  $('inicioRes').innerHTML = '<div class="ini-res">' + (prox ? 'Próximo: <b>' + t(prox) + '</b>' : ult ? 'Último: <b>' + t(ult) + '</b> · ' + ult[0].musicos.length + ' músicos' : 'Aún no hay actuaciones ni ensayos.') +
+    '<br><b>' + activos() + '</b> músicos en activo' + (cola.length ? '<span class="av">⏳ ' + cola.length + ' pendiente' + (cola.length === 1 ? '' : 's') + ' de enviar (sin cobertura)</span>' : '') + '</div>';
+}
+// Ir a un informe concreto (si hace falta, primero se pide el PIN del director)
+var IR_INF = null;
+function irInforme(t) { IR_INF = t; abrirInformes(); }
+function abrirDestino(t) {
+  if (!t || t === 'menu') return infMenu();
+  if (t === 'firma') { infMenu(); return abrirFirma(); }
+  infAbrir(t); marcarNav();
+}
+$('navAbajo').onclick = function (e) {
+  var b = e.target.closest('[data-nav]'); if (!b) return;
+  if (vista === 'lista' && cambios && !confirm('Hay cambios sin guardar. ¿Salir sin guardar?')) return;
+  cambios = false;
+  var n = b.dataset.nav;
+  if (n === 'inicio') ir('inicio'); else if (n === 'asis') { ir('asis'); pintarInicio(); } else irInforme(n === 'musicos' ? 'musicos' : 'menu');
+};
+$('blqAsis').onclick = function (e) { if (e.target.closest('button')) return; ir('asis'); pintarInicio(); };
+$('blqMus').onclick = function () { irInforme('musicos'); };
+$('blqInf').onclick = function (e) { var b = e.target.closest('[data-ir]'); irInforme(b ? b.dataset.ir : 'menu'); };
 
 function pintarInicio() {
   if (!D) return;
@@ -555,6 +648,8 @@ $('bNueva').onclick = function () {
   A = { clase: 'act', id: nuevoId('ACT'), fecha: hoy(), lugar: '', tipo: '', sel: new Set(), existente: false };
   cambios = false; abrirForm();
 };
+$('bNueva2').onclick = function () { $('bNueva').onclick(); };
+$('bEnsayo2').onclick = function () { $('bEnsayo').onclick(); };
 $('bEnsayo').onclick = function () {
   if (!D) return toast('Necesitas cobertura la primera vez');
   A = { clase: 'ens', id: nuevoId('ENS'), fecha: hoy(), lugar: D.lugarEnsayo || 'Local de ensayo', tipo: '', sel: new Set(), existente: false };
@@ -604,24 +699,24 @@ $('bGuardar').onclick = function () {
   aplicarLocal(p); encolar(p); cambios = false;
   var que = A.clase === 'ens' ? 'Ensayo' : 'Actuación';
   toast(navigator.onLine ? que + ' guardado ✓'.replace('guardado', A.clase === 'ens' ? 'guardado' : 'guardada') : 'Guardado en el móvil. Se enviará al tener cobertura.');
-  pestana = A.clase; ir('inicio'); pintarInicio(); enviar();
+  pestana = A.clase; ir('asis'); pintarInicio(); pintarResumen(); enviar();
 };
 $('bBorrar').onclick = function () {
   if (!confirm('¿Borrar ' + (A.clase === 'ens' ? 'el ensayo' : 'la actuación') + ' de ' + A.lugar + ' (' + fFecha(A.fecha) + ')?')) return;
   var p = { clase: A.clase, id: A.id, borrar: true, fecha: A.fecha, lugar: A.lugar, musicos: [] };
   aplicarLocal(p); encolar(p); cambios = false;
-  toast('Borrado'); pestana = A.clase; ir('inicio'); pintarInicio(); enviar();
+  toast('Borrado'); pestana = A.clase; ir('asis'); pintarInicio(); pintarResumen(); enviar();
 };
 $('bVolver').onclick = function () {
-  if (vista === 'inf') return INF.abierto ? infMenu() : ir('inicio');
+  if (vista === 'inf') return INF.abierto && INF.tipo !== 'musicos' ? (infMenu(), marcarNav()) : ir('inicio');
   if (vista === 'form' && (A.existente || A.clase === 'ens')) return abrirLista();
   if (cambios && !confirm('Hay cambios sin guardar. ¿Salir sin guardar?')) return;
-  cambios = false; ir('inicio');
+  cambios = false; ir('asis'); pintarInicio();
 };
 
 /* ---------- Informes (solo el director) ---------- */
 var PIN_DIR = LS.get('banda_pin_dir', ''), INF = { tipo: 'ayuntamiento', musicos: null };
-var TIPOS_INF = [['ayuntamiento', 'Ayuntamiento', 'Relación de actuaciones para entregar'], ['musicos', 'Músicos', 'Altas, cambios y bajas'], ['estadisticas', 'Estadísticas', 'Ensayos y actuaciones'], ['participacion', 'Por músico', 'Actuaciones y lo que cobra cada uno'], ['ensayos', 'Ensayos', 'Asistencia y faltas seguidas'], ['ficha', 'Ficha de un músico', 'Todo de un músico: actuaciones, ensayos e importe'], ['pagos', 'Pagos', 'Lo que hay que pagar a cada músico']];
+var TIPOS_INF = [['ayuntamiento', 'Ayuntamiento', 'Relación de actuaciones para entregar'], ['musicos', 'Músicos', 'Altas, cambios y bajas'], ['estadisticas', 'Estadísticas', 'Ensayos y actuaciones'], ['participacion', 'Por músico', 'Actuaciones y lo que cobra cada uno'], ['ensayos', 'Ensayos', 'Asistencia y faltas seguidas'], ['ficha', 'Ficha de un músico', 'Todo de un músico: actuaciones, ensayos e importe'], ['pagos', 'Pagos y banco', 'Ajustes de +10 / −10 y fichero para Ruralvía']];
 var ICO_INF = {"musicos": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M18 8v6M15 11h6\"/></svg>", "estadisticas": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>", "ayuntamiento": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 21h18M4 10h16M12 3l8 5H4z\"/><path d=\"M6 10v8M10 10v8M14 10v8M18 10v8\"/></svg>", "participacion": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"9\" cy=\"8\" r=\"3\"/><path d=\"M3.5 20c0-3.3 2.5-5.8 5.5-5.8s5.5 2.5 5.5 5.8\"/><path d=\"M17 8v8M14.5 10.5h3.6a1.3 1.3 0 0 1 0 2.6h-2.2a1.3 1.3 0 0 0 0 2.6H19.5\"/></svg>", "ensayos": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15\" rx=\"2.5\"/><path d=\"M3.5 10h17M8 3v4M16 3v4\"/><path d=\"M8.5 14.5l2 2 4-4\"/></svg>", "ficha": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" rx=\"2.5\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.6\"/><path d=\"M8 17c.6-2 2.1-3.2 4-3.2s3.4 1.2 4 3.2\"/></svg>", "pagos": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2.5\" y=\"6\" width=\"19\" height=\"13\" rx=\"2.5\"/><path d=\"M2.5 10.5h19\"/><path d=\"M6.5 15h4\"/></svg>"};
 function eur(n) { return (Math.round(n * 100) / 100).toFixed(2).replace('.', ',') + ' €'; }
 function pctTxt(n) { return Math.round((n || 0) * 100) + ' %'; }
@@ -650,9 +745,11 @@ function infError(e) {
 }
 function infEntrar() {
   $('infPin').classList.add('oculto'); $('infDentro').classList.remove('oculto');
-  $('infTipos').innerHTML = TIPOS_INF.map(function (t, i) { return '<button class="inf-card' + (i === 0 ? ' ancha' : '') + '" data-inf="' + t[0] + '"><span class="ic">' + ICO_INF[t[0]] + '</span><span><b>' + t[1] + '</b><br><small>' + t[2] + '</small></span></button>'; }).join('');
+  var ORDEN = ['ayuntamiento', 'pagos', 'estadisticas', 'participacion', 'ensayos', 'ficha'];
+  $('infTipos').innerHTML = ORDEN.map(function (k) { return TIPOS_INF.filter(function (x) { return x[0] === k; })[0]; }).filter(Boolean).map(function (t, i) { return '<button class="inf-card' + (i === 0 ? ' ancha' : '') + '" data-inf="' + t[0] + '"><span class="ic">' + ICO_INF[t[0]] + '</span><span><b>' + t[1] + '</b><br><small>' + t[2] + '</small></span></button>'; }).join('');
   infMenu();
   if (!$('infPer').options.length) $('infPer').innerHTML = periodosInf().map(function (p) { return '<option value="' + p[0] + '">' + p[1] + '</option>'; }).join('');
+  if (IR_INF) { var d = IR_INF; IR_INF = null; abrirDestino(d); } else marcarNav();
   api('informes', { pin: PIN, pinDir: PIN_DIR, tipo: 'entrar' }).then(function (r) {
     INF.musicos = r.musicos; INF.firma = !!r.firma; pintarEstadoFirma();
     $('infMus').innerHTML = r.musicos.filter(function (m) { return !m.baja; }).sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); })
@@ -709,8 +806,8 @@ $('firmaQuitar').onclick = function () {
 var PDF_LISTO = null;
 $('infPdf').onclick = function () {
   var b = this; b.disabled = true; b.textContent = 'Preparando el PDF…'; PDF_LISTO = null; $('infPdfListo').classList.add('oculto');
-  if (!$('infOpAct').checked && !$('infOpMus').checked) { b.disabled = false; pintarBotonPdf(); return toast('Marca al menos una casilla'); }
-  api('informes', { pin: PIN, pinDir: PIN_DIR, tipo: 'pdfAyuntamiento', periodo: $('infPer').value, actuaciones: $('infOpAct').checked, musicos: $('infOpMus').checked, conN: $('infOpMus').checked && $('infOpN').checked }).then(function (r) {
+  if (!$('infOpAct').checked && !$('infOpMus').checked && !$('infOpN').checked) { b.disabled = false; pintarBotonPdf(); return toast('Marca al menos una casilla'); }
+  api('informes', { pin: PIN, pinDir: PIN_DIR, tipo: 'pdfAyuntamiento', periodo: $('infPer').value, actuaciones: $('infOpAct').checked, musicos: $('infOpMus').checked || $('infOpN').checked, importe: $('infOpMus').checked, conN: $('infOpN').checked }).then(function (r) {
     var bin = atob(r.base64), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     PDF_LISTO = new File([u], r.nombre, { type: 'application/pdf' });
     $('infPdfListo').classList.remove('oculto');
@@ -719,8 +816,7 @@ $('infPdf').onclick = function () {
 };
 // Ver y enviar tienen que ser justo al tocar: por eso van en sus propios botones
 function descargarPdf() { var a = document.createElement('a'); a.href = URL.createObjectURL(PDF_LISTO); a.download = PDF_LISTO.name; document.body.appendChild(a); a.click(); a.remove(); }
-$('infOpMus').onchange = function () { $('infOpNL').classList.toggle('oculto', !this.checked); if (!this.checked) $('infOpN').checked = false; $('infPdfListo').classList.add('oculto'); };
-$('infOpAct').onchange = $('infOpN').onchange = function () { $('infPdfListo').classList.add('oculto'); };
+$('infOpAct').onchange = $('infOpMus').onchange = $('infOpN').onchange = function () { $('infPdfListo').classList.add('oculto'); };
 $('infPdfVer').onclick = function () {
   if (!PDF_LISTO) return;
   if (/Android|iPhone|iPad/i.test(navigator.userAgent)) { descargarPdf(); toast('Guardado en el móvil: toca «Abrir» en el aviso de descarga (o búscalo en «Descargas»)', 5000); }
@@ -738,12 +834,15 @@ function pintarBotonPdf() {
   $('infPdfNota').innerHTML = INF.firma ? 'Sale con tu firma y tu nombre. Se guarda también en Drive, en Informes Ayuntamiento.' : 'Todavía no has guardado tu firma: <a href="#" id="infFirmaYa" style="color:var(--oscuro);font-weight:600">firmar ahora</a>.';
   var y = $('infFirmaYa'); if (y) y.onclick = function (e) { e.preventDefault(); abrirFirma(); };
 }
-function infMenu() { INF.abierto = false; $('infMenu').classList.remove('oculto'); $('infVista').classList.add('oculto'); window.scrollTo(0, 0); }
+function infMenu() { INF.abierto = false; setTimeout(function () { cabecera(); marcarNav(); }, 0); $('infMenu').classList.remove('oculto'); $('infVista').classList.add('oculto'); window.scrollTo(0, 0); }
 function infAbrir(tipo) {
   INF.tipo = tipo; INF.abierto = true;
   var t = TIPOS_INF.filter(function (x) { return x[0] === tipo; })[0];
   $('infHero').innerHTML = '<span class="ic">' + ICO_INF[tipo] + '</span><div><b>' + t[1] + '</b><span>' + t[2] + '</span></div>';
   $('infMenu').classList.add('oculto'); $('infVista').classList.remove('oculto'); window.scrollTo(0, 0);
+  $('infAtras').classList.toggle('oculto', tipo === 'musicos');   // Músicos es su propia sección, no un informe
+  $('infHero').classList.toggle('oculto', tipo === 'musicos');
+  cabecera();
   infVer();
 }
 function infVer() {
@@ -830,9 +929,21 @@ function pintarEstMus(ord) {
 
 /* ---------------- MÚSICOS: alta, cambios y bajas ---------------- */
 var FICH = { lista: [], filtro: 'activos', busca: '' };
+// La lista se guarda en memoria mientras la app está abierta: se enseña al momento y se actualiza por detrás
 function cargarFichas() {
-  $('infRes').innerHTML = '<div class="inf-carga">Cargando músicos…</div>';
-  return api('informes', { pin: PIN, pinDir: PIN_DIR, tipo: 'fichas' }).then(function (r) { FICH.r = r; FICH.lista = r.musicos; pintarFichas(); }).catch(infError);
+  var habia = !!FICH.r;
+  if (habia) pintarFichas(); else $('infRes').innerHTML = '<div class="inf-carga">Cargando músicos…</div>';
+  return api('informes', { pin: PIN, pinDir: PIN_DIR, tipo: 'fichas' }).then(function (r) {
+    FICH.r = r; FICH.lista = r.musicos;
+    if (INF.tipo === 'musicos' && (!habia || $('fBusca'))) pintarFichas();   // no se repinta si estás dentro de una ficha
+  }).catch(function (e) { if (!habia) infError(e); });
+}
+function ponerFicha(f) {
+  if (!f) return;
+  var i = FICH.lista.map(function (m) { return m.id; }).indexOf(f.id);
+  if (i > -1) FICH.lista[i] = f; else FICH.lista.push(f);
+  FICH.lista.sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
+  if (f.instrumento && FICH.r.instrumentos.indexOf(f.instrumento) < 0) { FICH.r.instrumentos.push(f.instrumento); FICH.r.instrumentos.sort(); }
 }
 function avisosFicha(m) {
   var a = [];
@@ -912,19 +1023,20 @@ function abrirFicha(m) {
       papelesAtril: [].slice.call($('infRes').querySelectorAll('.f-pap input:checked')).map(function (x) { return x.value; }) };
     bt.disabled = true; bt.textContent = 'Guardando…'; $('fErr').textContent = '';
     api('informes', { pin: PIN, pinDir: PIN_DIR, tipo: 'guardarMusico', musico: d }).then(function (x) {
-      d.id = x.id;
-      if (x.nuevo) return fichaHecha(d, x.atril);
-      toast('Cambios guardados ✓' + (x.atril && x.atril.error ? ' (pero no se han pasado a Atril: ' + x.atril.error + ')' : ''), 5000); cargarFichas();
+      d.id = x.id; ponerFicha(x.ficha);
+      if (x.nuevo) return fichaHecha(Object.assign({}, d, x.ficha || {}, { nacimiento: d.nacimiento, telefono: d.telefono, telTutor: d.telTutor, tutor: d.tutor }), x.atril);
+      toast('Cambios guardados ✓' + (x.atril && x.atril.error ? ' (pero no se han pasado a Atril: ' + x.atril.error + ')' : ''), 5000); pintarFichas();
     }).catch(function (e) { bt.disabled = false; bt.textContent = nuevo ? 'Inscribir' : 'Guardar los cambios'; $('fErr').textContent = (e && e.message) || 'No se ha podido guardar'; $('fErr').scrollIntoView({ block: 'center' }); });
   };
   if ($('fBaja')) $('fBaja').onclick = function () {
     var vuelve = !!m.baja;
     if (!confirm(vuelve ? '¿' + m.nombre + ' vuelve a la banda?' : '¿Dar de baja a ' + m.nombre + '? No se borra nada: lo que ya ha tocado y cobrado se queda. ' + (r.atril ? 'Tampoco podrá entrar en Atril.' : ''))) return;
     api('informes', { pin: PIN, pinDir: PIN_DIR, tipo: 'bajaMusico', id: m.id, baja: !vuelve, fecha: $('fFBaja').value }).then(function (x) {
-      toast((vuelve ? 'De vuelta en la banda ✓' : 'Dado de baja ✓') + (x.atril && x.atril.error ? ' (Atril no ha respondido)' : ''), 4500); cargarFichas();
+      ponerFicha(x.ficha);
+      toast((vuelve ? 'De vuelta en la banda ✓' : 'Dado de baja ✓') + (x.atril && x.atril.error ? ' (Atril no ha respondido)' : ''), 4500); pintarFichas();
     }).catch(function (e) { toast(e.message, 5000); });
   };
-  if ($('fFirmar')) $('fFirmar').onclick = function () { firmarAquiAviso(m, function () { cargarFichas(); }); };
+  if ($('fFirmar')) $('fFirmar').onclick = function () { firmarAquiAviso(m, function () { m.avisoFirmado = true; pintarFichas(); }); };
   if ($('fWa')) $('fWa').onclick = function () {
     var bt = this; bt.disabled = true;
     api('informes', { pin: PIN, pinDir: PIN_DIR, tipo: 'codigoAtril', id: m.id }).then(function (x) { bt.disabled = false; abrirWhatsApp(m, x.codigo, x.enlace); })
@@ -939,9 +1051,9 @@ function fichaHecha(d, atril) {
     (!d.avisoFirmado ? '<button class="btn linea" id="fFirmarOk" style="margin-top:10px">✍ Firmar el aviso de datos ahora en este móvil</button>' : '') +
     '<button class="btn linea" id="fOtro" style="margin-top:10px">＋ Inscribir a otro</button><button class="btn linea" id="fLista" style="margin-top:8px">Volver a la lista</button></div>';
   if ($('fWaOk')) $('fWaOk').onclick = function () { abrirWhatsApp(d, cod, FICH.r.enlaceAtril); };
-  if ($('fFirmarOk')) $('fFirmarOk').onclick = function () { firmarAquiAviso(d, function () { $('fFirmarOk').outerHTML = '<p style="color:#3d7a3a;font-weight:600">✓ Aviso de datos firmado</p>'; }); };
-  $('fOtro').onclick = function () { cargarFichas().then(function () { abrirFicha(null); }); };
-  $('fLista').onclick = cargarFichas;
+  if ($('fFirmarOk')) $('fFirmarOk').onclick = function () { firmarAquiAviso(d, function () { var f = FICH.lista.filter(function (x) { return x.id === d.id; })[0]; if (f) f.avisoFirmado = true; $('fFirmarOk').outerHTML = '<p style="color:#3d7a3a;font-weight:600">✓ Aviso de datos firmado</p>'; }); };
+  $('fOtro').onclick = function () { abrirFicha(null); };
+  $('fLista').onclick = pintarFichas;
 }
 function padFirmaAT(c) {
   var r = window.devicePixelRatio || 1, x, dib = false, hay = false;
@@ -1037,7 +1149,6 @@ function pintarAjuste(i) {
   if (!v) return; var a = f.ajusteDir || 0;
   v.textContent = a ? (a > 0 ? '+' : '−') + Math.abs(a) + ' €' : ''; v.className = 'v' + (a > 0 ? ' mas' : a < 0 ? ' menos' : '');
 }
-$('bInformes').onclick = abrirInformes;
 $('infPinOk').onclick = function () {
   var v = $('infPinTxt').value.trim(); if (!/^\d{4,8}$/.test(v)) { $('infPinErr').textContent = 'Escribe el PIN (de 4 a 8 cifras).'; return; }
   PIN_DIR = v; LS.set('banda_pin_dir', v); infEntrar();
