@@ -405,7 +405,7 @@ function api(fn, arg) {
     else if (window.MOTOR_URL) {
       // App instalada desde GitHub: habla con la hoja sin usar la cuenta de Google del móvil
       fetch(window.MOTOR_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ accion: fn, arg: arg }) })
+        body: JSON.stringify({ accion: fn, arg: arg, yo: window.MOTOR_URL }) })
         .then(function (r) { return r.json(); })
         .then(function (j) { if (j && j.error) ko(new Error(j.error)); else ok(j.r); })
         .catch(ko);
@@ -1185,6 +1185,28 @@ $('pinOk').onclick = function () {
   PIN = v; LS.set('banda_pin', v); $('pinErr').textContent = 'Comprobando…'; cargar();
 };
 $('pinTxt').onkeydown = function (e) { if (e.key === 'Enter') $('pinOk').click(); };
+/* Botón «atrás» del móvil o del navegador: dentro de A tempo vuelve atrás; en el inicio pregunta antes de salir. */
+(function () {
+  if (!window.history || !history.pushState) return;
+  var saliendo = false;
+  function armar() { try { history.pushState({ atempo: 1 }, ''); } catch (e) {} }
+  armar();
+  window.addEventListener('popstate', function () {
+    if (saliendo) return;
+    if ($('pinCaja') && !$('pinCaja').classList.contains('oculto')) { armar(); return; }
+    if (vista && vista !== 'inicio') {
+      var b = $('bVolver');
+      if (b && !b.classList.contains('oculto')) b.click(); else { ir('inicio'); if (typeof pintarInicio === 'function') pintarInicio(); }
+      return armar();
+    }
+    armar();
+    setTimeout(function () {
+      if (!confirm('¿Salir de A tempo?')) return;
+      saliendo = true; history.go(-2);
+      setTimeout(function () { try { window.close(); } catch (e) {} toast('Pulsa otra vez «atrás» para salir'); }, 400);
+    }, 50);
+  });
+})();
 cargar();
 </script>
 <script>(function(){var l=document.querySelector('img[src^="data:image/png"]:not(#pinLogo):not(#spLogo)');['pinLogo'].forEach(function(i){var p=document.getElementById(i);if(l&&p)p.src=l.src;});
