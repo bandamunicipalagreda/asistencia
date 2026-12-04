@@ -119,6 +119,12 @@ input:focus{border-color:var(--oro);box-shadow:0 0 0 3px rgba(201,180,106,.2)}
 .chip.on{background:var(--oscuro);color:var(--oro2);border-color:var(--oscuro)}
 .dos-col{display:flex;gap:10px}.dos-col>div{flex:1;min-width:0}
 .opc{font-weight:400;color:var(--gris,#888);text-transform:none;letter-spacing:0}
+.cit-lista{max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--linea);border-radius:14px;margin-top:8px;background:#fff}
+.cit-lista h4{margin:0;padding:8px 12px 4px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gris);position:sticky;top:0;background:#fff}
+.cit-m{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid #f1ede2;cursor:pointer;font-size:15px}
+.cit-m .ck{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--linea);display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;flex:none}
+.cit-m.on .ck{background:var(--oscuro);border-color:var(--oscuro);color:var(--oro2)}
+.tag.cit{color:#1f3a5f;border-color:#9db6d6}
 .nota-atril{font-size:13px;color:var(--gris,#888);margin:12px 2px 0;line-height:1.4}
 
 /* ---------- Lista de músicos ---------- */
@@ -345,6 +351,15 @@ body.ens .m.on .ck{background:var(--azul);border-color:var(--azul);color:#fff}
       <input id="fTipo" placeholder="Escribe o elige abajo" autocomplete="off">
       <div class="chips" id="chips"></div>
     </div>
+    <div id="bloqueCitados">
+      <label>¿A quién se cita?</label>
+      <div class="chips" id="chipsCit"><button type="button" class="chip on" data-cit="todos">Toda la banda</button><button type="button" class="chip" data-cit="algunos">Solo algunos músicos</button></div>
+      <div id="citPick" class="oculto">
+        <input id="citBuscar" placeholder="Buscar músico o instrumento…" autocomplete="off" style="margin-top:12px">
+        <div id="citLista" class="cit-lista"></div>
+      </div>
+      <p class="nota-atril" id="citRes">Está citada toda la banda.</p>
+    </div>
     <div id="bloqueAtril">
       <div class="dos-col">
         <div><label for="fHora">Hora</label><input type="time" id="fHora"></div>
@@ -465,7 +480,7 @@ function aplicarLocal(p) {
   var L = lista(p.clase);
   var i = L.findIndex(function (a) { return a.id === p.id; });
   if (i > -1) L.splice(i, 1);
-  if (!p.borrar) L.push({ id: p.id, fecha: p.fecha, lugar: p.lugar, tipo: p.tipo || '', musicos: p.musicos.slice() });
+  if (!p.borrar) L.push({ id: p.id, fecha: p.fecha, lugar: p.lugar, tipo: p.tipo || '', musicos: p.musicos.slice(), citados: (p.citados || []).slice() });
   // Un tipo nuevo queda como opción al momento (delante de «Otro»)
   if (!p.borrar && p.tipo && D.tipos && D.tipos.indexOf(p.tipo) === -1) { var k = D.tipos.indexOf('Otro'); D.tipos.splice(k > -1 ? k : D.tipos.length, 0, p.tipo); }
   L.sort(function (a, b) { return a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0; });
@@ -633,8 +648,37 @@ function abrirForm() {
   $('bloqueUni').classList.toggle('oculto', A.clase === 'ens');
   $('bSoloCrear').classList.toggle('oculto', !nueva);
   $('fHora').value = A.hora || ''; $('fCita').value = A.citacion || ''; $('fLugarCita').value = A.lugarCitacion || '';
-  pintarChips(); pintarUniforme(); ir('form');
+  A.citados = A.citados || []; A.verCit = A.citados.length > 0; $('citBuscar').value = '';
+  pintarChips(); pintarUniforme(); pintarCitados(); ir('form');
 }
+/* ---- ¿A quién se cita? Toda la banda (lo normal) o solo algunos músicos (Día de las Damas…) ---- */
+function pintarCitados() {
+  var algunos = A.verCit;
+  $('chipsCit').querySelectorAll('[data-cit]').forEach(function (b) { b.classList.toggle('on', (b.dataset.cit === 'algunos') === algunos); });
+  $('citPick').classList.toggle('oculto', !algunos);
+  var n = A.citados.length;
+  $('citRes').textContent = !algunos ? 'Está citada toda la banda.' : n ? n + (n === 1 ? ' músico citado' : ' músicos citados') + '. Los demás la verán en la agenda, pero no les cuenta ni como falta.' : 'Marca a los músicos que van.';
+  if (!algunos) return;
+  var q = norm($('citBuscar').value || ''), grupos = {};
+  D.musicos.filter(function (m) { return !m.baja; }).forEach(function (m) { (grupos[m.instrumento] = grupos[m.instrumento] || []).push(m); });
+  $('citLista').innerHTML = Object.keys(grupos).sort(function (a, b) { return a.localeCompare(b, 'es'); }).map(function (g) {
+    var l = grupos[g].filter(function (m) { return !q || norm(m.nombre + ' ' + g).indexOf(q) > -1; }).sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
+    if (!l.length) return '';
+    return '<h4>' + esc(bonito(g)) + '</h4>' + l.map(function (m) { return '<div class="cit-m' + (A.citados.indexOf(m.id) > -1 ? ' on' : '') + '" data-cm="' + esc(m.id) + '"><div class="ck">✓</div>' + esc(bonito(m.nombre)) + '</div>'; }).join('');
+  }).join('') || '<div class="vacio">Nadie con ese nombre</div>';
+}
+$('chipsCit').onclick = function (e) {
+  var b = e.target.closest('[data-cit]'); if (!b) return;
+  A.verCit = b.dataset.cit === 'algunos'; if (!A.verCit) A.citados = [];
+  cambios = true; pintarCitados();
+};
+$('citBuscar').oninput = pintarCitados;
+$('citLista').onclick = function (e) {
+  var b = e.target.closest('[data-cm]'); if (!b) return;
+  var i = A.citados.indexOf(b.dataset.cm); if (i > -1) A.citados.splice(i, 1); else A.citados.push(b.dataset.cm);
+  cambios = true; b.classList.toggle('on', i < 0); pintarCitadosRes();
+};
+function pintarCitadosRes() { var n = A.citados.length; $('citRes').textContent = n ? n + (n === 1 ? ' músico citado' : ' músicos citados') + '. Los demás la verán en la agenda, pero no les cuenta ni como falta.' : 'Marca a los músicos que van.'; }
 var UNIFORME = ['Polo', 'Camisa', 'Corbata', 'Americana', 'Abrigo'];
 function pintarUniforme() {
   var u = A.uniforme || [];
@@ -647,14 +691,15 @@ function pintarChips() {
 
 function abrirLista() {
   $('fBuscar').value = '';
-  var grupos = {};
+  var grupos = {}, lc = A.citados || [];
+  function cit(m) { return lc.length && lc.indexOf(m.id) > -1 ? 1 : 0; }
   D.musicos.filter(function (m) { return !m.baja || A.sel.has(m.id); })
     .forEach(function (m) { (grupos[m.instrumento] = grupos[m.instrumento] || []).push(m); });
   $('grupos').innerHTML = Object.keys(grupos).sort(function (a, b) { return a.localeCompare(b, 'es'); }).map(function (g) {
     return '<div class="grupo"><h3><span>' + esc(bonito(g)) + '</span><span class="cnt"></span></h3>' +
-      grupos[g].sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); }).map(function (m) {
+      grupos[g].sort(function (a, b) { return (cit(b) - cit(a)) || a.nombre.localeCompare(b.nombre, 'es'); }).map(function (m) {
         return '<div class="m' + (A.sel.has(m.id) ? ' on' : '') + '" data-id="' + esc(m.id) + '" data-q="' + esc(norm(m.nombre + ' ' + g)) + '">' +
-          '<div class="ck">✓</div><div class="n">' + esc(bonito(m.nombre)) + '</div>' + (m.refuerzo ? '<span class="tag">REFUERZO</span>' : m.educando ? '<span class="tag">EDUCANDO</span>' : '') + '</div>';
+          '<div class="ck">✓</div><div class="n">' + esc(bonito(m.nombre)) + '</div>' + (cit(m) ? '<span class="tag cit">CITADO</span> ' : '') + (m.refuerzo ? '<span class="tag">REFUERZO</span>' : m.educando ? '<span class="tag">EDUCANDO</span>' : '') + '</div>';
       }).join('') + '</div>';
   }).join('') || '<div class="vacio">No hay músicos. Añádelos en la pestaña «Músicos» de la hoja.</div>';
   $('bBorrar').classList.toggle('oculto', !A.existente);
@@ -689,7 +734,7 @@ $('listaActs').onclick = function (e) {
   var c = e.target.closest('.card'); if (!c) return;
   var a = lista(pestana).find(function (x) { return x.id === c.dataset.id; });
   if (pestana === 'act' && cerrado(a.fecha)) return toast('🔒 Semestre cerrado y pagado: no se puede modificar.', 4000);
-  A = { clase: pestana, id: a.id, fecha: a.fecha, lugar: a.lugar, tipo: a.tipo || '', sel: new Set(a.musicos), existente: true };
+  A = { clase: pestana, id: a.id, fecha: a.fecha, lugar: a.lugar, tipo: a.tipo || '', sel: new Set(a.musicos), existente: true, citados: (a.citados || []).slice() };
   cambios = false; abrirLista();
 };
 $('chips').onclick = function (e) {
@@ -709,6 +754,7 @@ function leerForm() {
   var f = $('fFecha').value, l = $('fLugar').value.trim(), t = A.clase === 'ens' ? '' : $('fTipo').value.trim();
   if (!f) { toast('Pon la fecha'); return false; }
   if (!l) { toast('Pon el lugar'); return false; }
+  if (A.verCit && !A.citados.length) { toast('Marca a los músicos citados, o elige «Toda la banda»'); return false; }
   if (A.clase === 'act' && cerrado(f)) { toast('🔒 Ese semestre está cerrado y pagado. Elige otra fecha.', 4500); return false; }
   var h = $('fHora').value, c = A.clase === 'ens' ? '' : $('fCita').value;
   if (c && h && c > h) { toast('La hora a la que se queda tiene que ser antes de la de la actuación'); return false; }
@@ -719,7 +765,7 @@ function leerForm() {
 }
 // Lo que se guarda: con la hora, citación y uniforme solo al crearla (luego se cambian en Atril)
 function datosGuardar() {
-  var p = { clase: A.clase, id: A.id, fecha: A.fecha, lugar: A.lugar, tipo: A.tipo, musicos: Array.from(A.sel) };
+  var p = { clase: A.clase, id: A.id, fecha: A.fecha, lugar: A.lugar, tipo: A.tipo, musicos: Array.from(A.sel), citados: (A.citados || []).slice() };
   if (!A.existente) { p.hora = A.hora || ''; p.citacion = A.citacion || ''; p.lugarCitacion = A.lugarCitacion || ''; p.uniforme = (A.uniforme || []).slice(); }
   return p;
 }
