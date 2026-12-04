@@ -117,6 +117,9 @@ input:focus{border-color:var(--oro);box-shadow:0 0 0 3px rgba(201,180,106,.2)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chip{border:1px solid var(--linea);background:#fff;border-radius:99px;padding:8px 14px;font-size:14px;cursor:pointer;color:var(--texto)}
 .chip.on{background:var(--oscuro);color:var(--oro2);border-color:var(--oscuro)}
+.dos-col{display:flex;gap:10px}.dos-col>div{flex:1;min-width:0}
+.opc{font-weight:400;color:var(--gris,#888);text-transform:none;letter-spacing:0}
+.nota-atril{font-size:13px;color:var(--gris,#888);margin:12px 2px 0;line-height:1.4}
 
 /* ---------- Lista de músicos ---------- */
 .marcador{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:16px 18px;display:flex;align-items:center;gap:16px;margin-bottom:14px}
@@ -342,8 +345,23 @@ body.ens .m.on .ck{background:var(--azul);border-color:var(--azul);color:#fff}
       <input id="fTipo" placeholder="Escribe o elige abajo" autocomplete="off">
       <div class="chips" id="chips"></div>
     </div>
-    <div style="height:30px"></div>
+    <div id="bloqueAtril">
+      <div class="dos-col">
+        <div><label for="fHora">Hora</label><input type="time" id="fHora"></div>
+        <div id="colCita"><label for="fCita">Hora a la que se queda</label><input type="time" id="fCita"></div>
+      </div>
+      <div id="bloqueUni">
+        <label for="fLugarCita">Dónde se queda <span class="opc">(si no es en el mismo sitio)</span></label>
+        <input id="fLugarCita" placeholder="Ej. Puerta del Ayuntamiento" autocomplete="off">
+        <label>Uniforme</label>
+        <div class="chips" id="chipsUni"></div>
+      </div>
+      <p class="nota-atril">Todo esto pasa también a la agenda de Atril. Si luego hay que cambiar algo, se cambia en Atril.</p>
+    </div>
+    <p class="nota-atril oculto" id="notaAtrilEdit">La hora, la citación y el uniforme se cambian en Atril.</p>
+    <div style="height:24px"></div>
     <button class="btn oscuro" id="bContinuar">Pasar lista →</button>
+    <button class="btn linea oculto" id="bSoloCrear" style="margin-top:8px">Guardar sin pasar lista (la paso ese día)</button>
   </section>
 
   <!-- LISTA -->
@@ -608,7 +626,19 @@ function abrirForm() {
   lugares = lugares.filter(function (l, i) { return l && lugares.indexOf(l) === i; });
   $('fLugar').placeholder = A.clase === 'ens' ? 'Ej. Local de ensayo' : 'Ej. Ágreda · Plaza Mayor';
   $('dlLugares').innerHTML = lugares.map(function (l) { return '<option value="' + esc(l) + '">'; }).join('');
-  pintarChips(); ir('form');
+  var nueva = !A.existente;
+  $('bloqueAtril').classList.toggle('oculto', !nueva);
+  $('notaAtrilEdit').classList.toggle('oculto', nueva);
+  $('colCita').classList.toggle('oculto', A.clase === 'ens');
+  $('bloqueUni').classList.toggle('oculto', A.clase === 'ens');
+  $('bSoloCrear').classList.toggle('oculto', !nueva);
+  $('fHora').value = A.hora || ''; $('fCita').value = A.citacion || ''; $('fLugarCita').value = A.lugarCitacion || '';
+  pintarChips(); pintarUniforme(); ir('form');
+}
+var UNIFORME = ['Polo', 'Camisa', 'Corbata', 'Americana', 'Abrigo'];
+function pintarUniforme() {
+  var u = A.uniforme || [];
+  $('chipsUni').innerHTML = UNIFORME.map(function (x) { return '<button type="button" class="chip' + (u.indexOf(x) > -1 ? ' on' : '') + '" data-uni="' + x + '">' + x + '</button>'; }).join('');
 }
 function pintarChips() {
   var t = $('fTipo').value.trim();
@@ -667,13 +697,41 @@ $('chips').onclick = function (e) {
   $('fTipo').value = b.textContent; pintarChips();
 };
 $('fTipo').oninput = pintarChips;
-$('bContinuar').onclick = function () {
+$('chipsUni').onclick = function (e) {
+  var b = e.target.closest('[data-uni]'); if (!b) return;
+  var u = A.uniforme || (A.uniforme = []), i = u.indexOf(b.dataset.uni);
+  if (i > -1) u.splice(i, 1); else u.push(b.dataset.uni);
+  u.sort(function (a, b) { return UNIFORME.indexOf(a) - UNIFORME.indexOf(b); });
+  pintarUniforme();
+};
+// Lee el formulario de datos; devuelve false si falta algo
+function leerForm() {
   var f = $('fFecha').value, l = $('fLugar').value.trim(), t = A.clase === 'ens' ? '' : $('fTipo').value.trim();
-  if (!f) return toast('Pon la fecha');
-  if (!l) return toast('Pon el lugar');
-  if (A.clase === 'act' && cerrado(f)) return toast('🔒 Ese semestre está cerrado y pagado. Elige otra fecha.', 4500);
+  if (!f) { toast('Pon la fecha'); return false; }
+  if (!l) { toast('Pon el lugar'); return false; }
+  if (A.clase === 'act' && cerrado(f)) { toast('🔒 Ese semestre está cerrado y pagado. Elige otra fecha.', 4500); return false; }
+  var h = $('fHora').value, c = A.clase === 'ens' ? '' : $('fCita').value;
+  if (c && h && c > h) { toast('La hora a la que se queda tiene que ser antes de la de la actuación'); return false; }
   if (f !== A.fecha || l !== A.lugar || t !== A.tipo) cambios = true;
   A.fecha = f; A.lugar = l; A.tipo = t;
+  if (!A.existente) { A.hora = h; A.citacion = c; A.lugarCitacion = A.clase === 'ens' ? '' : $('fLugarCita').value.trim(); if (A.clase === 'ens') A.uniforme = []; }
+  return true;
+}
+// Lo que se guarda: con la hora, citación y uniforme solo al crearla (luego se cambian en Atril)
+function datosGuardar() {
+  var p = { clase: A.clase, id: A.id, fecha: A.fecha, lugar: A.lugar, tipo: A.tipo, musicos: Array.from(A.sel) };
+  if (!A.existente) { p.hora = A.hora || ''; p.citacion = A.citacion || ''; p.lugarCitacion = A.lugarCitacion || ''; p.uniforme = (A.uniforme || []).slice(); }
+  return p;
+}
+$('bSoloCrear').onclick = function () {
+  if (!leerForm()) return;
+  var p = datosGuardar();
+  aplicarLocal(p); encolar(p); cambios = false;
+  toast(navigator.onLine ? (A.clase === 'ens' ? 'Ensayo creado ✓ · ya está en Atril' : 'Actuación creada ✓ · ya está en Atril') : 'Guardado en el móvil. Se enviará al tener cobertura.', 3500);
+  pestana = A.clase; ir('asis'); pintarInicio(); pintarResumen(); enviar();
+};
+$('bContinuar').onclick = function () {
+  if (!leerForm()) return;
   abrirLista();
 };
 $('bEditarDatos').onclick = abrirForm;
@@ -695,7 +753,7 @@ $('fBuscar').oninput = function () {
 };
 $('bGuardar').onclick = function () {
   if (!A.sel.size && !confirm('No has marcado a nadie. ¿Guardar igualmente?')) return;
-  var p = { clase: A.clase, id: A.id, fecha: A.fecha, lugar: A.lugar, tipo: A.tipo, musicos: Array.from(A.sel) };
+  var p = datosGuardar();
   aplicarLocal(p); encolar(p); cambios = false;
   var que = A.clase === 'ens' ? 'Ensayo' : 'Actuación';
   toast(navigator.onLine ? que + ' guardado ✓'.replace('guardado', A.clase === 'ens' ? 'guardado' : 'guardada') : 'Guardado en el móvil. Se enviará al tener cobertura.');
